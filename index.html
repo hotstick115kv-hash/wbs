@@ -63,7 +63,7 @@ details.fd>details,details.fd>.rl{margin-left:8px}svg.di{width:14px;height:14px;
 .lgd{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:6px}.lgd i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .dn2{display:flex;justify-content:center}.chs{overflow-x:auto}.chs svg{display:block;margin:0 auto}
 .fb2{padding:10px 14px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:flex-end}.fb2 .g{display:contents}.fb2 .g>div{flex:1 1 170px;min-width:0}.fb2 button{margin-bottom:2px}
-main .fm{max-width:780px}#login{max-width:380px;margin:9vh auto;padding:0 14px}#login .card{padding:22px;box-shadow:0 10px 40px #0008}#login .brand{padding:0 0 14px}
+main .fm{max-width:780px}.mode{margin:2px 0 6px;font-size:13px}.mode.ok{color:var(--ok)}.mode.warn{color:#ffbd4a}#login{max-width:380px;margin:9vh auto;padding:0 14px}#login .card{padding:22px;box-shadow:0 10px 40px #0008}#login .brand{padding:0 0 14px}
 </style></head><body>
 <div id="ld"></div>
 <div id="login"><div class="card"><div class="brand"><svg viewBox="0 0 32 32"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b79cff"/><stop offset="1" stop-color="#5b6cf5"/></linearGradient></defs><path d="M16 3l12 25h-6.5L16 15.5 10.5 28H4z" fill="url(#lg2)"/></svg><div><b>ใบตัดงบ</b><small>หมายเลขงาน · PEA</small></div></div>
@@ -115,11 +115,15 @@ const TY=[['wage','ค่าจ้าง'],['ot','ค่าล่วงเวล
 const num=v=>parseFloat(String(v||'').replace(/,/g,''))||0,fm=v=>num(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 /* ★ วาง URL ของ Web App (Apps Script) ระหว่างเครื่องหมายคำพูดด้านล่าง เช่น 'https://script.google.com/macros/s/xxxx/exec'
    ถ้าใส่แล้ว ทุกคนใช้ฐานข้อมูล Google Sheets โดยอัตโนมัติ และหน้าตั้งค่า URL จะถูกซ่อน · ถ้าเว้นว่าง = โหมดทดลองในเครื่อง */
-const API_URL='';
-let API=API_URL,mem=null,S={user:null,pin:'',open:{},wbs:[],users:null,recs:[],tab:'new',ed:null};
+const API_URL='https://script.google.com/macros/s/AKfycbwnbkdQDC_d2oNM5YHfbdQdjs25-9fApo3wFpYXbOyXyJqSIZpM76iOaVYdgQyF378G/exec';
+let API=API_URL.trim(),mem=null,S={user:null,pin:'',open:{},wbs:[],users:null,recs:[],tab:'new',ed:null};
 if(!API_URL)try{API=localStorage.getItem('api')||''}catch(e){}
-$('#api').value=API;if(API_URL)$('#cfg').hidden=true;$('#mode').textContent=API_URL?'':(API?'เชื่อมต่อฐานข้อมูล Google Sheets':'โหมดทดลอง: ข้อมูลเก็บในเครื่องนี้เท่านั้น');
-function saveApi(){API=$('#api').value.trim();try{localStorage.setItem('api',API)}catch(e){}$('#mode').textContent=API?'เชื่อมต่อฐานข้อมูล Google Sheets':'โหมดทดลอง: ข้อมูลเก็บในเครื่องนี้เท่านั้น'}
+$('#api').value=API;if(API_URL)$('#cfg').hidden=true;showMode();
+function showMode(){const m=$('#mode');let host='';try{host=new URL(API).hostname}catch(e){}
+ if(!API){m.className='mut mode warn';m.textContent='● โหมดทดลอง — ยังไม่ได้ตั้งค่า URL ข้อมูลเก็บในเครื่องนี้เท่านั้น ไม่แชร์กับผู้อื่น'}
+ else if(!/^https:\/\/.+\/exec$/.test(API)){m.className='mut mode warn';m.textContent='● URL อาจไม่ถูกต้อง — ต้องขึ้นต้น https:// และลงท้าย /exec'}
+ else{m.className='mut mode ok';m.textContent='● เชื่อมต่อ Google Sheets แล้ว ('+host+')'}}
+function saveApi(){API=$('#api').value.trim();try{localStorage.setItem('api',API)}catch(e){}showMode()}
 /* ---- โหมดทดลอง (จำลองฝั่งเซิร์ฟเวอร์ในเครื่อง) ---- */
 const SEED=[["7001264054","0020","ค่าแรง","57184.90"],["7001264054","0030","ค่าควบคุมงาน","17155.70"],["7001264054","0040","ค่าขนส่ง","13341.15"],["7001264054","0050","ค่าเบ็ดเตล็ด","17724.95"],["7001264056","0030","ค่าแรง","32883.10"],["7001264056","0040","ค่าควบคุมงาน","9864.70"],["7001264056","0050","ค่าขนส่ง","6774.65"],["7001264056","0060","ค่าเบ็ดเตล็ด","9585.25"],["7001264057","0020","ค่าแรง","16181.65"],["7001264057","0030","ค่าควบคุมงาน","4854.15"],["7001264057","0040","ค่าขนส่ง","1415.65"],["7001264057","0050","ค่าเบ็ดเตล็ด","5663.75"],["7001264060","0030","ค่าแรง","5677.55"],["7001264060","0040","ค่าควบคุมงาน","1703.15"],["7001264060","0050","ค่าขนส่ง","6599.85"],["7001264060","0060","ค่าเบ็ดเตล็ด","7297.90"]],NN={'7001264054':'33 kV - แผนกแรงสูง','7001264056':'33 kV - แผนกแรงต่ำ','7001264057':'33 kV - แผนกรื้อถอนแรงต่ำ','7001264060':'33 kV - แผนกหม้อแปลง'},SUP='นายศุภชัย จันทร์ครุฑ';
 function db(){if(mem)return mem;try{mem=JSON.parse(localStorage.getItem('bm_demo2'))}catch(e){}
