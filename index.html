@@ -119,7 +119,7 @@ const TY=[['wage','ค่าจ้าง'],['ot','ค่าล่วงเวล
 const num=v=>parseFloat(String(v||'').replace(/,/g,''))||0,fm=v=>num(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 /* ★ วาง URL ของ Web App (Apps Script) ระหว่างเครื่องหมายคำพูดด้านล่าง เช่น 'https://script.google.com/macros/s/xxxx/exec'
    ถ้าใส่แล้ว ทุกคนใช้ฐานข้อมูล Google Sheets โดยอัตโนมัติ และหน้าตั้งค่า URL จะถูกซ่อน · ถ้าเว้นว่าง = โหมดทดลองในเครื่อง */
-const API_URL='';
+const API_URL='https://script.google.com/macros/s/AKfycbwnbkdQDC_d2oNM5YHfbdQdjs25-9fApo3wFpYXbOyXyJqSIZpM76iOaVYdgQyF378G/exec';
 let API=API_URL.trim(),mem=null,S={user:null,pin:'',open:{},wbs:[],users:null,recs:[],tab:'new',ed:null};
 if(!API_URL)try{API=localStorage.getItem('api')||''}catch(e){}
 $('#api').value=API;if(API_URL)$('#cfg').hidden=true;showMode();
